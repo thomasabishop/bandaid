@@ -1,4 +1,4 @@
-BAND_CLASSIFICATIONS = {
+BAND_SEGMENTS = {
     "40m": [
         {"cw": [7_000_000, 7_040_000]},
         {"data": [7_040_000, 7_050_000]},
