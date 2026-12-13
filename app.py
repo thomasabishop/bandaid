@@ -31,7 +31,7 @@ class App:
             state = self.rig_controller.get_state()
             # self.ui.render(self.band_factory.build(freq))
             yield app_info(state["freq"], state)
-            next_sec += interval
+            next_sec += self.interval
             time.sleep(max(0, next_sec - time.monotonic()))
 
 
