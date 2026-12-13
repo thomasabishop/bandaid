@@ -10,12 +10,12 @@ from ui.ui import BandaidUI
 def app_info(freq, rig_state):
     band = get_band(freq)
     if band is None:
-        return {**rig_state, "band": None, "label": None, "segments": []}
+        return {**rig_state, "band_name": None, "band_hz_name": None, "segments": []}
     band_name, band_hz_name = band
     return {
         **rig_state,
         "band_name": band_name,
-        "label": band_hz_name,
+        "band_hz_name": band_hz_name,
         "segments": BAND_SEGMENTS.get(band_name, []),
     }
 
