@@ -1,0 +1,64 @@
+Screen {
+    background: #000000;
+    color: #33ff66;
+    padding: 1 2;
+}
+
+#header {
+    height: auto;
+}
+
+#tuning, #status, #bandplan, #sigplot {
+    border: heavy #1a7a33;
+    border-title-color: #33ff66;
+    border-title-style: bold;
+    padding: 0 1;
+}
+
+#tuning {
+    width: 1fr;
+    height: auto;
+}
+
+#status {
+    width: 32;
+    height: auto;
+    margin-left: 2;
+}
+
+#freq {
+    color: #33ff66;
+    text-style: bold;
+}
+
+#band {
+    color: #33ff66;
+}
+
+#ptt {
+    width: 100%;
+    height: 3;
+    content-align: center middle;
+    text-style: bold;
+    background: #0a2a12;
+}
+
+#ptt.transmitting {
+    background: #ff4433;
+    color: #000000;
+}
+
+#sig {
+    margin-top: 1;
+    text-align: center;
+}
+
+#bandplan {
+    height: 6;
+    margin-top: 1;
+}
+
+#sigplot {
+    height: 1fr;
+    margin-top: 1;
+}

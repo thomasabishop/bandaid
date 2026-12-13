@@ -1,0 +1,178 @@
+from collections import deque
+
+from rich.text import Text
+from textual import work
+from textual.app import App, ComposeResult
+from textual.containers import Horizontal, Vertical
+from textual.theme import Theme
+from textual.widgets import Digits, Static
+from textual.worker import get_current_worker
+from textual_plotext import PlotextPlot
+
+PHOSPHOR = "#33ff66"
+PHOSPHOR_DIM = "#1a7a33"
+WARNING = "#ff4433"
+BLACK = "#000000"
+
+NOSTROMO = Theme(
+    name="nostromo",
+    primary=PHOSPHOR,
+    secondary=PHOSPHOR_DIM,
+    accent=PHOSPHOR,
+    foreground=PHOSPHOR,
+    background=BLACK,
+    surface=BLACK,
+    panel=BLACK,
+    error=WARNING,
+    dark=True,
+)
+
+SIGNAL_HISTORY_LENGTH = 120
+
+
+def format_freq(freq):
+    mhz = freq // 1_000_000
+    khz = freq // 1_000 % 1_000
+    hz = freq % 1_000
+    return f"{mhz}.{khz:03}.{hz:03}"
+
+
+def s_meter(db):
+    # Hamlib STRENGTH is dB relative to S9; one S-unit is 6 dB.
+    if db > 0:
+        return f"S9+{db}"
+    return f"S{max(0, 9 + db // 6)}"
+
+
+def segment_label(name):
+    return name.upper().replace("_", "/")
+
+
+class BandPlan(Static):
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.segments = []
+        self.freq = None
+
+    def update_plan(self, segments, freq):
+        self.segments = segments
+        self.freq = freq
+        self.refresh()
+
+    def render(self):
+        if not self.segments:
+            return Text("NO BAND PLAN", style=PHOSPHOR_DIM, justify="center")
+
+        width = self.size.width
+        ranges = [(name, lo, hi) for segment in self.segments for name, (lo, hi) in segment.items()]
+        band_lo = ranges[0][1]
+        band_hi = ranges[-1][2]
+
+        def column(freq):
+            return round((freq - band_lo) / (band_hi - band_lo) * (width - 1))
+
+        labels = [" "] * width
+        ruler = ["━"] * width
+        marker = [" "] * width
+        current = None
+
+        for name, lo, hi in ranges:
+            start = column(lo)
+            end = column(hi)
+            ruler[start] = "┃"
+            ruler[end] = "┃"
+            label = segment_label(name)
+            if len(label) < end - start:
+                offset = start + (end - start - len(label)) // 2 + 1
+                labels[offset : offset + len(label)] = label
+                if self.freq is not None and lo <= self.freq < hi:
+                    current = (offset, offset + len(label))
+
+        if self.freq is not None and band_lo <= self.freq <= band_hi:
+            marker[column(self.freq)] = "▲"
+
+        edges = f"{band_lo / 1e6:.3f}".ljust(width // 2) + f"{band_hi / 1e6:.3f}".rjust(width - width // 2)
+
+        label_line = Text("".join(labels))
+        if current:
+            label_line.stylize(f"reverse bold {PHOSPHOR}", *current)
+
+        return Text("\n").join(
+            [
+                label_line,
+                Text("".join(ruler)),
+                Text("".join(marker), style=f"bold {PHOSPHOR}"),
+                Text(edges, style=PHOSPHOR_DIM),
+            ]
+        )
+
+
+class BandaidUI(App):
+    CSS_PATH = "ui.tcss"
+    BINDINGS = [("q", "quit", "Quit")]
+
+    def __init__(self, backend):
+        super().__init__()
+        self.backend = backend
+        self.signal_history = deque(maxlen=SIGNAL_HISTORY_LENGTH)
+
+    def compose(self) -> ComposeResult:
+        with Horizontal(id="header"):
+            with Vertical(id="tuning"):
+                yield Digits("--.---.---", id="freq")
+                yield Static("BAND ---", id="band")
+            with Vertical(id="status"):
+                yield Static("--", id="ptt")
+                yield Static("SIG --", id="sig")
+        yield BandPlan(id="bandplan")
+        yield PlotextPlot(id="sigplot")
+
+    def on_mount(self):
+        self.register_theme(NOSTROMO)
+        self.theme = "nostromo"
+        self.query_one("#tuning").border_title = "TUNING"
+        self.query_one("#status").border_title = "STATUS"
+        self.query_one("#bandplan").border_title = "BAND PLAN"
+        self.query_one("#sigplot").border_title = "SIGNAL HISTORY"
+        self.poll_rig()
+
+    @work(thread=True, exclusive=True)
+    def poll_rig(self):
+        worker = get_current_worker()
+        for info in self.backend.run():
+            if worker.is_cancelled:
+                break
+            self.call_from_thread(self.render_info, info)
+
+    def render_info(self, info):
+        freq = info["freq"]
+        mode, passband = info["mode"]
+
+        self.query_one("#freq", Digits).update(format_freq(freq))
+
+        if info["band_name"]:
+            band_text = f"{info['band_name'].upper()}  {info['band_hz_name'].upper()}  {mode} {passband}HZ"
+        else:
+            band_text = f"OUT OF BAND  {mode} {passband}HZ"
+        self.query_one("#band", Static).update(band_text)
+
+        ptt = self.query_one("#ptt", Static)
+        ptt.update("TX" if info["ptt"] else "RX")
+        ptt.set_class(info["ptt"], "transmitting")
+
+        self.query_one("#sig", Static).update(f"SIG {s_meter(info['sig'])}  {info['sig']:+d}DB")
+        self.query_one("#bandplan", BandPlan).update_plan(info["segments"], freq)
+
+        self.signal_history.append(info["sig"])
+        self.draw_signal_history()
+
+    def draw_signal_history(self):
+        plot = self.query_one("#sigplot", PlotextPlot)
+        plt = plot.plt
+        plt.clear_data()
+        plt.plot(list(self.signal_history), marker="braille", color=(51, 255, 102))
+        plt.xlim(0, SIGNAL_HISTORY_LENGTH)
+        plt.ylim(-54, 60)
+        plt.yticks([-54, -36, -18, 0, 20, 40, 60], ["S0", "S3", "S6", "S9", "+20", "+40", "+60"])
+        plt.xticks([])
+        plot.refresh()
