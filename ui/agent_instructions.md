@@ -28,9 +28,9 @@ You should use the following libraries to create the terminal interface:
 - `textual-plotext`
 
 The code your write should be as concise as possible without excessive
-commentary or introspection. Adopt a procedural approach without excessive
-cleverness. It should be legibile and easy to read by a human engineer without
-shortcuts and inscrutable naming conventions.
+commentary or introspection. Adopt a procedural approach (withing the context of
+a class) without undue cleverness. It should be legibile and easy to read by a
+human engineer without shortcuts and inscrutable naming conventions.
 
 You may edit this document to keep agreed changes and protocols in memory but
 you should be as concise as possible. I will inform you if you are being too
