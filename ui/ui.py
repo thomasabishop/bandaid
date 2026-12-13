@@ -146,14 +146,14 @@ class BandaidUI(App):
 
     def render_info(self, info):
         freq = info["freq"]
-        mode, passband = info["mode"]
+        mode = info["mode"][0]
 
         self.query_one("#freq", Digits).update(format_freq(freq))
 
         if info["band_name"]:
-            band_text = f"{info['band_name'].upper()}  {info['band_hz_name'].upper()}  {mode} {passband}HZ"
+            band_text = f"{info['band_name'].upper()}  {info['band_hz_name'].upper()}  {mode}"
         else:
-            band_text = f"OUT OF BAND  {mode} {passband}HZ"
+            band_text = f"OUT OF BAND  {mode}"
         self.query_one("#band", Static).update(band_text)
 
         ptt = self.query_one("#ptt", Static)
