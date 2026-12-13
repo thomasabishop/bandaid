@@ -4,6 +4,7 @@ from contextlib import ExitStack
 from band_segments import BAND_SEGMENTS
 from get_band import get_band
 from rig_controller import RigController
+from ui.ui import BandaidUI
 
 
 def app_info(freq, rig_state):
@@ -20,16 +21,14 @@ def app_info(freq, rig_state):
 
 
 class App:
-    def __init__(self, rig_controller, ui=None, interval=1.0):
+    def __init__(self, rig_controller, interval=1.0):
         self.rig_controller = rig_controller
-        self.ui = ui
         self.interval = interval
 
     def run(self):
         next_sec = time.monotonic()
         while True:
             state = self.rig_controller.get_state()
-            # self.ui.render(self.band_factory.build(freq))
             yield app_info(state["freq"], state)
             next_sec += self.interval
             time.sleep(max(0, next_sec - time.monotonic()))
@@ -39,9 +38,7 @@ def main():
     with ExitStack() as stack:
         rig_controller = stack.enter_context(RigController())
         # sdr = stack.enter_context(Sdr())
-        # App(rig_controller).run()
-        for info in App(rig_controller).run():
-            print(info)
+        BandaidUI(App(rig_controller)).run()
 
 
 if __name__ == "__main__":
