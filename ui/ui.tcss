@@ -8,7 +8,7 @@ Screen {
     height: 6;
 }
 
-#tuning, #status, #signal, #bandplan, #sigplot {
+#tuning, #ptt, #signal, #bandplan, #sigplot {
     border: heavy #1a7a33;
     border-title-color: #33ff66;
     border-title-style: bold;
@@ -19,10 +19,17 @@ Screen {
     width: 1fr;
 }
 
-#status {
-    width: 16;
+#ptt {
+    width: 10;
+    height: 100%;
     margin-left: 2;
-    align: center middle;
+    content-align: center middle;
+    text-style: bold;
+}
+
+#ptt.transmitting {
+    border: heavy #ff4433;
+    color: #ff4433;
 }
 
 #signal {
@@ -37,29 +44,6 @@ Screen {
 
 #band {
     color: #33ff66;
-}
-
-.lamp {
-    width: 8;
-    height: 1;
-    text-align: center;
-    text-style: bold;
-    color: #1a7a33;
-    background: #0a2a12;
-}
-
-#tx {
-    margin-top: 1;
-}
-
-#rx.lit {
-    background: #33ff66;
-    color: #000000;
-}
-
-#tx.lit {
-    background: #ff4433;
-    color: #000000;
 }
 
 #sig, #sigbar {

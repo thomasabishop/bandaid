@@ -128,9 +128,7 @@ class BandaidUI(App):
             with Vertical(id="tuning"):
                 yield Digits("--.---.---", id="freq")
                 yield Static("BAND ---", id="band")
-            with Vertical(id="status"):
-                yield Static("RX", id="rx", classes="lamp")
-                yield Static("TX", id="tx", classes="lamp")
+            yield Static("--", id="ptt")
             with Vertical(id="signal"):
                 yield Static("--", id="sig")
                 yield Static("", id="sigbar")
@@ -141,7 +139,6 @@ class BandaidUI(App):
         self.register_theme(NOSTROMO)
         self.theme = "nostromo"
         self.query_one("#tuning").border_title = "TUNING"
-        self.query_one("#status").border_title = "STATUS"
         self.query_one("#signal").border_title = "SIGNAL"
         self.query_one("#bandplan").border_title = "BAND PLAN"
         self.query_one("#sigplot").border_title = "SIGNAL HISTORY"
@@ -167,8 +164,9 @@ class BandaidUI(App):
             band_text = f"OUT OF BAND  {mode}"
         self.query_one("#band", Static).update(band_text)
 
-        self.query_one("#rx").set_class(not info["ptt"], "lit")
-        self.query_one("#tx").set_class(info["ptt"], "lit")
+        ptt = self.query_one("#ptt", Static)
+        ptt.update("TX" if info["ptt"] else "RX")
+        ptt.set_class(info["ptt"], "transmitting")
 
         self.query_one("#sig", Static).update(f"{s_meter(info['sig'])}  {info['sig']:+d}DB")
         self.query_one("#sigbar", Static).update(signal_bar(info["sig"]))
