@@ -44,6 +44,13 @@ def s_meter(db):
     return f"S{max(0, 9 + db // 6)}"
 
 
+def signal_bar(db):
+    # One cell per S-unit up to S9, then one per 10 dB over S9.
+    cells = ["▮" if db >= (unit - 9) * 6 else "▯" for unit in range(1, 10)]
+    cells += ["▮" if db >= over else "▯" for over in range(10, 70, 10)]
+    return Text("".join(cells[:9]), style=PHOSPHOR) + Text("".join(cells[9:]), style=WARNING)
+
+
 def segment_label(name):
     return name.upper().replace("_", "/")
 
@@ -123,7 +130,9 @@ class BandaidUI(App):
                 yield Static("BAND ---", id="band")
             with Vertical(id="status"):
                 yield Static("--", id="ptt")
-                yield Static("SIG --", id="sig")
+            with Vertical(id="signal"):
+                yield Static("--", id="sig")
+                yield Static("", id="sigbar")
         yield BandPlan(id="bandplan")
         yield PlotextPlot(id="sigplot")
 
@@ -132,6 +141,7 @@ class BandaidUI(App):
         self.theme = "nostromo"
         self.query_one("#tuning").border_title = "TUNING"
         self.query_one("#status").border_title = "STATUS"
+        self.query_one("#signal").border_title = "SIGNAL"
         self.query_one("#bandplan").border_title = "BAND PLAN"
         self.query_one("#sigplot").border_title = "SIGNAL HISTORY"
         self.poll_rig()
@@ -160,7 +170,8 @@ class BandaidUI(App):
         ptt.update("TX" if info["ptt"] else "RX")
         ptt.set_class(info["ptt"], "transmitting")
 
-        self.query_one("#sig", Static).update(f"SIG {s_meter(info['sig'])}  {info['sig']:+d}DB")
+        self.query_one("#sig", Static).update(f"{s_meter(info['sig'])}  {info['sig']:+d}DB")
+        self.query_one("#sigbar", Static).update(signal_bar(info["sig"]))
         self.query_one("#bandplan", BandPlan).update_plan(info["segments"], freq)
 
         self.signal_history.append(info["sig"])

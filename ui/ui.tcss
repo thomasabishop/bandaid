@@ -5,10 +5,10 @@ Screen {
 }
 
 #header {
-    height: auto;
+    height: 6;
 }
 
-#tuning, #status, #bandplan, #sigplot {
+#tuning, #status, #signal, #bandplan, #sigplot {
     border: heavy #1a7a33;
     border-title-color: #33ff66;
     border-title-style: bold;
@@ -17,12 +17,15 @@ Screen {
 
 #tuning {
     width: 1fr;
-    height: auto;
 }
 
 #status {
-    width: 32;
-    height: auto;
+    width: 16;
+    margin-left: 2;
+}
+
+#signal {
+    width: 24;
     margin-left: 2;
 }
 
@@ -37,7 +40,7 @@ Screen {
 
 #ptt {
     width: 100%;
-    height: 3;
+    height: 100%;
     content-align: center middle;
     text-style: bold;
     background: #0a2a12;
@@ -48,9 +51,14 @@ Screen {
     color: #000000;
 }
 
+#sig, #sigbar {
+    width: 100%;
+    text-align: center;
+}
+
 #sig {
     margin-top: 1;
-    text-align: center;
+    text-style: bold;
 }
 
 #bandplan {
