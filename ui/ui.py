@@ -309,16 +309,19 @@ class BandaidUI(App):
 
         self.query_one("#freq", Digits).update(format_freq(freq))
 
+        band_line = Text()
         if info["band_name"]:
-            band_text = f"{info['band_name'].upper()}  {info['band_hz_name']}  {mode}  "
+            band_line.append(info["band_name"].upper(), style=f"bold {self.colours['freq']}")
+            band_line.append(f"  {info['band_hz_name']}  {mode}  ")
         else:
-            band_text = f"OUT OF BAND  {mode}  "
+            band_line.append("OUT OF BAND", style=f"bold {self.colours['dim']}")
+            band_line.append(f"  {mode}  ")
         background = self.colours["background"]
         if info["ptt"]:
             pill = Text(" TX ", style=f"bold {self.colours['tx_text']} on {self.colours['tx']}")
         else:
             pill = Text(" RX ", style=f"bold {background} on {self.colours['rx']}")
-        self.query_one("#band", Static).update(Text(band_text) + pill)
+        self.query_one("#band", Static).update(band_line + pill)
         self.query_one("#tuning").set_class(info["ptt"], "transmitting")
 
         self.query_one("#sig", Static).update(f"{s_meter(info['sig'])}  {info['sig']:+d}DB")
