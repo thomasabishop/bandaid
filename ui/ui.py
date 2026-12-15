@@ -51,8 +51,29 @@ def signal_bar(db):
     return Text("".join(cells[:9]), style=PHOSPHOR) + Text("".join(cells[9:]), style=WARNING)
 
 
-def segment_label(name):
-    return name.upper().replace("_", "/")
+SHORT_LABELS = {
+    "all_modes": "ALL",
+    "beacon": "BCN",
+    "cw": "CW",
+    "cw_mgm": "CW/MGM",
+    "data": "DATA",
+    "data_ssb": "DATA/SSB",
+    "fm": "FM",
+    "fm_repeater_input": "R-IN",
+    "fm_repeater_output": "R-OUT",
+    "fm_simplex": "FM",
+    "narrowband": "NB",
+    "satellite": "SAT",
+    "ssb": "SSB",
+}
+
+
+def short_label(name):
+    return SHORT_LABELS.get(name, name.upper())
+
+
+def full_label(name):
+    return name.upper().replace("_", " ")
 
 
 class BandPlan(Static):
@@ -75,11 +96,14 @@ class BandPlan(Static):
         band_lo = ranges[0][1]
         band_hi = ranges[-1][2]
 
-        # Each segment gets room for its label; the rest is shared by bandwidth.
-        min_widths = [len(segment_label(name)) + 2 for name, lo, hi in ranges]
+        # Each segment gets room for its label if possible; the rest is shared by bandwidth.
+        min_widths = [len(short_label(name)) + 2 for name, lo, hi in ranges]
+        if sum(min_widths) > width - 1:
+            min_widths = [2] * len(ranges)
         spare = max(0, width - 1 - sum(min_widths))
-        widths = [minimum + round(spare * (hi - lo) / (band_hi - band_lo)) for minimum, (name, lo, hi) in zip(min_widths, ranges)]
-        widths[-1] = max(min_widths[-1], width - 1 - sum(widths[:-1]))
+        widths = [minimum + int(spare * (hi - lo) / (band_hi - band_lo)) for minimum, (name, lo, hi) in zip(min_widths, ranges)]
+        widest = max(range(len(ranges)), key=lambda index: ranges[index][2] - ranges[index][1])
+        widths[widest] += max(0, width - 1 - sum(widths))
 
         starts = [0]
         for segment_width in widths:
@@ -89,41 +113,50 @@ class BandPlan(Static):
         labels = [" "] * line_width
         ruler = ["━"] * line_width
         marker = [" "] * line_width
-        edges = [" "] * line_width
-        current = None
+        freqs = [" "] * line_width
+        current_label = None
+        detail = Text("OUTSIDE BAND PLAN", style=PHOSPHOR_DIM)
 
         for index, (name, lo, hi) in enumerate(ranges):
             start = starts[index]
             end = starts[index + 1]
             ruler[start] = "┃"
             ruler[end] = "┃"
-            label = segment_label(name)
+            label = short_label(name)
             offset = start + (end - start - len(label) + 1) // 2
-            labels[offset : offset + len(label)] = label
+            label_fits = len(label) <= end - start - 1
+            if label_fits:
+                labels[offset : offset + len(label)] = label
             if self.freq is not None and lo <= self.freq < hi:
-                current = (offset, offset + len(label))
                 marker[start + round((self.freq - lo) / (hi - lo) * (end - start))] = "▲"
+                detail = Text(f" {full_label(name)} ", style=f"reverse bold {PHOSPHOR}")
+                detail += Text(f"  {lo / 1e6:.3f} - {hi / 1e6:.3f} MHZ", style=PHOSPHOR)
+                if label_fits:
+                    current_label = (offset, offset + len(label))
 
-        # Boundary frequencies, skipping any that would overlap the previous one.
-        boundaries = [lo for name, lo, hi in ranges] + [band_hi]
+        # Boundary frequencies: band top always shown, others skipped if they would overlap.
+        top_text = f"{band_hi / 1e6:.3f}"
+        top_column = line_width - len(top_text)
+        freqs[top_column:] = top_text
         next_free = 0
-        for index, freq in enumerate(boundaries):
-            text = f"{freq / 1e6:.3f}"
-            column = min(starts[index], line_width - len(text))
-            if column >= next_free:
-                edges[column : column + len(text)] = text
+        for index, (name, lo, hi) in enumerate(ranges):
+            text = f"{lo / 1e6:.3f}"
+            column = starts[index]
+            if column >= next_free and column + len(text) < top_column:
+                freqs[column : column + len(text)] = text
                 next_free = column + len(text) + 1
 
         label_line = Text("".join(labels))
-        if current:
-            label_line.stylize(f"reverse bold {PHOSPHOR}", *current)
+        if current_label:
+            label_line.stylize(f"reverse bold {PHOSPHOR}", *current_label)
 
         return Text("\n").join(
             [
+                detail,
                 label_line,
                 Text("".join(ruler)),
                 Text("".join(marker), style=f"bold {PHOSPHOR}"),
-                Text("".join(edges), style=PHOSPHOR_DIM),
+                Text("".join(freqs), style=PHOSPHOR_DIM),
             ]
         )
 

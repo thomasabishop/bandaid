@@ -50,7 +50,9 @@ Screen {
 }
 
 #bandplan {
-    height: 6;
+    height: 7;
+    text-wrap: nowrap;
+    text-overflow: clip;
     margin-top: 1;
 }
 
