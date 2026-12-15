@@ -22,6 +22,7 @@ Screen {
 #status {
     width: 16;
     margin-left: 2;
+    align: center middle;
 }
 
 #signal {
@@ -38,15 +39,25 @@ Screen {
     color: #33ff66;
 }
 
-#ptt {
-    width: 100%;
-    height: 100%;
-    content-align: center middle;
+.lamp {
+    width: 8;
+    height: 1;
+    text-align: center;
     text-style: bold;
+    color: #1a7a33;
     background: #0a2a12;
 }
 
-#ptt.transmitting {
+#tx {
+    margin-top: 1;
+}
+
+#rx.lit {
+    background: #33ff66;
+    color: #000000;
+}
+
+#tx.lit {
     background: #ff4433;
     color: #000000;
 }
