@@ -150,6 +150,8 @@ class BandPlan(Static):
         if current_label:
             label_line.stylize(f"reverse bold {PHOSPHOR}", *current_label)
 
+        detail = Text(" " * max(0, line_width - len(detail))) + detail
+
         return Text("\n").join(
             [
                 detail,
