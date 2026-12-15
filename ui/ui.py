@@ -11,34 +11,34 @@ from textual.worker import get_current_worker
 from textual_plotext import PlotextPlot
 
 PALETTES = {
-    "campbell": {
-        "background": "#0c0c0c",
-        "foreground": "#cccccc",
-        "dim": "#767676",
-        "border": "#767676",
-        "title": "#0037da",
-        "freq": "#3a96dd",
-        "rx": "#13a10e",
-        "rx_border": "#767676",
-        "tx": "#c50f1f",
-        "tx_text": "#f2f2f2",
-        "meter_high": "#c19c00",
-        "marker": "#c19c00",
-        "plot": "#3a96dd",
+    "monokai_dimmed": {
+        "background": "#1e1e1e",
+        "foreground": "#c5c8c6",
+        "dim": "#9a9b99",
+        "border": "#505050",
+        "title": "#d0b344",
+        "freq": "#ce6700",
+        "rx": "#9aa83a",
+        "rx_border": "#505050",
+        "tx": "#c7444a",
+        "tx_text": "#f8f8f2",
+        "meter_high": "#ce6700",
+        "marker": "#d0b344",
+        "plot": "#6089b4",
         "segments": {
-            "all_modes": "#cccccc",
-            "beacon": "#f9f1a5",
-            "cw": "#0037da",
-            "cw_mgm": "#3a96dd",
-            "data": "#881798",
-            "data_ssb": "#b4009e",
-            "fm": "#13a10e",
-            "fm_repeater_input": "#16c60c",
-            "fm_repeater_output": "#61d6d6",
-            "fm_simplex": "#13a10e",
-            "narrowband": "#3b78ff",
-            "satellite": "#c50f1f",
-            "ssb": "#c19c00",
+            "all_modes": "#c5c8c6",
+            "beacon": "#d0b344",
+            "cw": "#6089b4",
+            "cw_mgm": "#8080ff",
+            "data": "#9872a2",
+            "data_ssb": "#8c6bc8",
+            "fm": "#9aa83a",
+            "fm_repeater_input": "#86b42b",
+            "fm_repeater_output": "#56adbc",
+            "fm_simplex": "#9aa83a",
+            "narrowband": "#408080",
+            "satellite": "#c4265e",
+            "ssb": "#d08442",
         },
     },
     "onedark": {
@@ -257,7 +257,7 @@ class BandaidUI(App):
     CSS_PATH = "ui.tcss"
     BINDINGS = [("q", "quit", "Quit"), ("t", "next_palette", "Palette")]
 
-    def __init__(self, backend, palette="campbell"):
+    def __init__(self, backend, palette="monokai_dimmed"):
         super().__init__()
         self.backend = backend
         self.palette_name = palette
