@@ -1,3 +1,4 @@
+import math
 import time
 from collections import deque
 from datetime import datetime, timezone
@@ -97,6 +98,53 @@ def read_station_config(path):
             key, value = line.split("=", 1)
             config[key.strip()] = value.strip().strip('"')
     return config
+
+
+GREYLINE_WINDOW_MINUTES = 30
+
+
+def grid_to_lat_lon(grid):
+    # Centre of a 6-character Maidenhead locator, e.g. IO90PT.
+    grid = grid.upper()
+    lon = (ord(grid[0]) - ord("A")) * 20 - 180 + int(grid[2]) * 2 + (ord(grid[4]) - ord("A")) * 5 / 60 + 2.5 / 60
+    lat = (ord(grid[1]) - ord("A")) * 10 - 90 + int(grid[3]) + (ord(grid[5]) - ord("A")) * 2.5 / 60 + 1.25 / 60
+    return lat, lon
+
+
+def sun_times_utc(lat, lon, date):
+    # NOAA approximation; returns sunrise and sunset as minutes after midnight UTC.
+    gamma = 2 * math.pi / 365 * (date.timetuple().tm_yday - 1)
+    equation_of_time = 229.18 * (
+        0.000075
+        + 0.001868 * math.cos(gamma)
+        - 0.032077 * math.sin(gamma)
+        - 0.014615 * math.cos(2 * gamma)
+        - 0.040849 * math.sin(2 * gamma)
+    )
+    declination = (
+        0.006918
+        - 0.399912 * math.cos(gamma)
+        + 0.070257 * math.sin(gamma)
+        - 0.006758 * math.cos(2 * gamma)
+        + 0.000907 * math.sin(2 * gamma)
+        - 0.002697 * math.cos(3 * gamma)
+        + 0.00148 * math.sin(3 * gamma)
+    )
+    lat_radians = math.radians(lat)
+    cos_hour_angle = math.cos(math.radians(90.833)) / (math.cos(lat_radians) * math.cos(declination)) - math.tan(
+        lat_radians
+    ) * math.tan(declination)
+    if not -1 <= cos_hour_angle <= 1:
+        return None
+    hour_angle = math.degrees(math.acos(cos_hour_angle))
+    sunrise = 720 - 4 * (lon + hour_angle) - equation_of_time
+    sunset = 720 - 4 * (lon - hour_angle) - equation_of_time
+    return sunrise, sunset
+
+
+def format_minutes(minutes):
+    minutes = int(round(minutes)) % (24 * 60)
+    return f"{minutes // 60:02}:{minutes % 60:02}"
 
 
 def format_elapsed(seconds):
@@ -322,8 +370,22 @@ class BandaidUI(App):
                 info.append("  ·  ", style=colours["dim"])
                 info.append(f"{label}{self.station[key]}")
         self.query_one("#station-info", Static).update(info)
-        utc = datetime.now(timezone.utc).strftime("%H:%M:%S")
-        self.query_one("#clock", Static).update(Text(f"{utc} UTC", style=f"bold {colours['foreground']}"))
+        now = datetime.now(timezone.utc)
+        clock = Text()
+        if "MAIDENHEAD_GRID" in self.station:
+            lat, lon = grid_to_lat_lon(self.station["MAIDENHEAD_GRID"])
+            sun_times = sun_times_utc(lat, lon, now.date())
+            if sun_times:
+                sunrise, sunset = sun_times
+                now_minutes = now.hour * 60 + now.minute
+                if min(abs(now_minutes - sunrise), abs(now_minutes - sunset)) <= GREYLINE_WINDOW_MINUTES:
+                    clock.append(" GREYLINE ", style=f"bold {colours['background']} on {colours['marker']}")
+                    clock.append("  ")
+                clock.append("SUN ", style=colours["dim"])
+                clock.append(f"↑{format_minutes(sunrise)} ↓{format_minutes(sunset)}")
+                clock.append("  ·  ", style=colours["dim"])
+        clock.append(f"{now:%H:%M:%S} UTC", style=f"bold {colours['foreground']}")
+        self.query_one("#clock", Static).update(clock)
 
     def render_info(self, info):
         self.last_info = info
