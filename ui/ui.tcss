@@ -31,9 +31,8 @@ Screen {
 }
 
 #freq {
-    height: 3;
     color: $bandaid-freq;
-    text-wrap: nowrap;
+    text-style: bold;
 }
 
 #sig, #sigbar {

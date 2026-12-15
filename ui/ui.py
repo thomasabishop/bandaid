@@ -6,7 +6,7 @@ from textual.app import App, ComposeResult
 from textual.color import Color
 from textual.containers import Horizontal, Vertical
 from textual.theme import Theme
-from textual.widgets import Static
+from textual.widgets import Digits, Static
 from textual.worker import get_current_worker
 from textual_plotext import PlotextPlot
 
@@ -118,31 +118,6 @@ def format_freq(freq):
     khz = freq // 1_000 % 1_000
     hz = freq % 1_000
     return f"{mhz}.{khz:03}.{hz:03}"
-
-
-BIG_GLYPHS = {
-    "0": ["▛▀▜", "▌ ▐", "▀▀▀"],
-    "1": ["▀▜ ", " ▐ ", "▀▀▀"],
-    "2": ["▀▀▜", "▛▀▀", "▀▀▀"],
-    "3": ["▀▀▜", "▀▀▜", "▀▀▀"],
-    "4": ["▌ ▐", "▀▀▜", "  ▝"],
-    "5": ["▛▀▀", "▀▀▜", "▀▀▀"],
-    "6": ["▛▀▀", "▛▀▜", "▀▀▀"],
-    "7": ["▀▀▜", "  ▐", "  ▝"],
-    "8": ["▛▀▜", "▛▀▜", "▀▀▀"],
-    "9": ["▛▀▜", "▀▀▜", "▀▀▀"],
-    "-": ["   ", "▀▀▀", "   "],
-    ".": [" ", " ", "▀"],
-}
-
-
-def big_text(text):
-    rows = ["", "", ""]
-    for character in text:
-        glyph = BIG_GLYPHS[character]
-        for row in range(3):
-            rows[row] += glyph[row] + " "
-    return "\n".join(row.rstrip() for row in rows)
 
 
 def s_meter(db):
@@ -295,7 +270,7 @@ class BandaidUI(App):
     def compose(self) -> ComposeResult:
         with Horizontal(id="header"):
             with Vertical(id="tuning"):
-                yield Static(big_text("--.---.---"), id="freq")
+                yield Digits("--.---.---", id="freq")
                 yield Static("BAND ---", id="band")
             with Vertical(id="signal"):
                 yield Static("--", id="sig")
@@ -332,7 +307,7 @@ class BandaidUI(App):
         freq = info["freq"]
         mode = info["mode"][0]
 
-        self.query_one("#freq", Static).update(big_text(format_freq(freq)))
+        self.query_one("#freq", Digits).update(format_freq(freq))
 
         if info["band_name"]:
             band_text = f"{info['band_name'].upper()}  {info['band_hz_name']}  {mode}  "
