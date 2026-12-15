@@ -16,26 +16,27 @@ PALETTES = {
         "foreground": "#cccccc",
         "dim": "#767676",
         "border": "#767676",
-        "title": "#3b78ff",
-        "freq": "#61d6d6",
-        "rx": "#16c60c",
+        "title": "#0037da",
+        "freq": "#3a96dd",
+        "rx": "#13a10e",
         "rx_border": "#767676",
-        "tx": "#e74856",
+        "tx": "#c50f1f",
+        "tx_text": "#f2f2f2",
         "meter_high": "#c19c00",
-        "marker": "#f9f1a5",
+        "marker": "#c19c00",
         "plot": "#3a96dd",
         "segments": {
             "all_modes": "#cccccc",
             "beacon": "#f9f1a5",
-            "cw": "#3b78ff",
+            "cw": "#0037da",
             "cw_mgm": "#3a96dd",
-            "data": "#b4009e",
-            "data_ssb": "#881798",
-            "fm": "#16c60c",
-            "fm_repeater_input": "#13a10e",
+            "data": "#881798",
+            "data_ssb": "#b4009e",
+            "fm": "#13a10e",
+            "fm_repeater_input": "#16c60c",
             "fm_repeater_output": "#61d6d6",
-            "fm_simplex": "#16c60c",
-            "narrowband": "#3a96dd",
+            "fm_simplex": "#13a10e",
+            "narrowband": "#3b78ff",
             "satellite": "#c50f1f",
             "ssb": "#c19c00",
         },
@@ -50,6 +51,7 @@ PALETTES = {
         "rx": "#7ec16e",
         "rx_border": "#7ec16e",
         "tx": "#ef6b73",
+        "tx_text": "#1b1e24",
         "meter_high": "#e5a550",
         "marker": "#f5d76e",
         "plot": "#c58af9",
@@ -79,6 +81,7 @@ PALETTES = {
         "rx": "#33ff66",
         "rx_border": "#33ff66",
         "tx": "#ff4433",
+        "tx_text": "#000000",
         "meter_high": "#ff4433",
         "marker": "#33ff66",
         "plot": "#33ff66",
@@ -312,7 +315,7 @@ class BandaidUI(App):
             band_text = f"OUT OF BAND  {mode}  "
         background = self.colours["background"]
         if info["ptt"]:
-            pill = Text(" TX ", style=f"bold {background} on {self.colours['tx']}")
+            pill = Text(" TX ", style=f"bold {self.colours['tx_text']} on {self.colours['tx']}")
         else:
             pill = Text(" RX ", style=f"bold {background} on {self.colours['rx']}")
         self.query_one("#band", Static).update(Text(band_text) + pill)
