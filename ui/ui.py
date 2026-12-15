@@ -244,6 +244,7 @@ class BandPlan(Static):
         return Text("\n").join(
             [
                 detail,
+                Text(""),
                 label_line,
                 ruler_line,
                 Text("".join(marker), style=f"bold {colours['marker']}"),

@@ -46,7 +46,7 @@ Screen {
 }
 
 #bandplan {
-    height: 7;
+    height: 8;
     text-wrap: nowrap;
     text-overflow: clip;
     margin-top: 1;
