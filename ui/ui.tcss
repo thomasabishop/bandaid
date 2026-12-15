@@ -17,7 +17,7 @@ Screen {
 
 #tuning {
     width: 1fr;
-    border: heavy $bandaid-rx;
+    border: heavy $bandaid-rx-border;
 }
 
 #tuning.transmitting {
