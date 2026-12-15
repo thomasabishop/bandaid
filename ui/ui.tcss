@@ -8,7 +8,7 @@ Screen {
     height: 6;
 }
 
-#tuning, #ptt, #signal, #bandplan, #sigplot {
+#tuning, #signal, #bandplan, #sigplot {
     border: heavy #1a7a33;
     border-title-color: #33ff66;
     border-title-style: bold;
@@ -17,19 +17,12 @@ Screen {
 
 #tuning {
     width: 1fr;
+    border: heavy #33ff66;
 }
 
-#ptt {
-    width: 10;
-    height: 100%;
-    margin-left: 2;
-    content-align: center middle;
-    text-style: bold;
-}
-
-#ptt.transmitting {
+#tuning.transmitting {
     border: heavy #ff4433;
-    color: #ff4433;
+    border-title-color: #ff4433;
 }
 
 #signal {

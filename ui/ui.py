@@ -128,7 +128,6 @@ class BandaidUI(App):
             with Vertical(id="tuning"):
                 yield Digits("--.---.---", id="freq")
                 yield Static("BAND ---", id="band")
-            yield Static("--", id="ptt")
             with Vertical(id="signal"):
                 yield Static("--", id="sig")
                 yield Static("", id="sigbar")
@@ -159,14 +158,15 @@ class BandaidUI(App):
         self.query_one("#freq", Digits).update(format_freq(freq))
 
         if info["band_name"]:
-            band_text = f"{info['band_name'].upper()}  {info['band_hz_name'].upper()}  {mode}"
+            band_text = f"{info['band_name'].upper()}  {info['band_hz_name'].upper()}  {mode}  "
         else:
-            band_text = f"OUT OF BAND  {mode}"
-        self.query_one("#band", Static).update(band_text)
-
-        ptt = self.query_one("#ptt", Static)
-        ptt.update("TX" if info["ptt"] else "RX")
-        ptt.set_class(info["ptt"], "transmitting")
+            band_text = f"OUT OF BAND  {mode}  "
+        if info["ptt"]:
+            pill = Text(" TX ", style=f"bold {BLACK} on {WARNING}")
+        else:
+            pill = Text(" RX ", style=f"bold {BLACK} on {PHOSPHOR}")
+        self.query_one("#band", Static).update(Text(band_text) + pill)
+        self.query_one("#tuning").set_class(info["ptt"], "transmitting")
 
         self.query_one("#sig", Static).update(f"{s_meter(info['sig'])}  {info['sig']:+d}DB")
         self.query_one("#sigbar", Static).update(signal_bar(info["sig"]))
