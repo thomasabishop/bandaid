@@ -1,5 +1,4 @@
 from collections import deque
-from pathlib import Path
 
 from rich.text import Text
 from textual import work
@@ -82,18 +81,6 @@ def make_theme(name, colours):
     )
 
 SIGNAL_HISTORY_LENGTH = 120
-CONFIG_PATH = Path(__file__).parent.parent / ".config.env"
-
-
-def read_station_config(path):
-    config = {}
-    if not path.exists():
-        return config
-    for line in path.read_text().splitlines():
-        if "=" in line and not line.strip().startswith("#"):
-            key, value = line.split("=", 1)
-            config[key.strip()] = value.strip().strip('"')
-    return config
 
 
 def format_freq(freq):
@@ -247,13 +234,11 @@ class BandaidUI(App):
         self.colours = PALETTES[palette]
         self.signal_history = deque(maxlen=SIGNAL_HISTORY_LENGTH)
         self.last_info = None
-        self.station = read_station_config(CONFIG_PATH)
         for name, colours in PALETTES.items():
             self.register_theme(make_theme(name, colours))
         self.theme = f"bandaid-{palette}"
 
     def compose(self) -> ComposeResult:
-        yield Static("", id="station")
         with Horizontal(id="header"):
             with Vertical(id="tuning"):
                 yield Digits("--.---.---", id="freq")
@@ -269,7 +254,6 @@ class BandaidUI(App):
         self.query_one("#signal").border_title = "SIGNAL"
         self.query_one("#bandplan").border_title = "BAND PLAN"
         self.query_one("#sigplot").border_title = "SIGNAL HISTORY"
-        self.update_station_bar()
         self.poll_rig()
 
     @work(thread=True, exclusive=True)
@@ -285,20 +269,9 @@ class BandaidUI(App):
         self.palette_name = names[(names.index(self.palette_name) + 1) % len(names)]
         self.colours = PALETTES[self.palette_name]
         self.theme = f"bandaid-{self.palette_name}"
-        self.update_station_bar()
         if self.last_info:
             self.signal_history.pop()
             self.render_info(self.last_info)
-
-    def update_station_bar(self):
-        colours = self.colours
-        station = Text()
-        station.append(self.station.get("CALLSIGN", "NO CALLSIGN"), style=f"bold {colours['title']}")
-        for label, key in [("", "MAIDENHEAD_GRID"), ("CQ ", "CQ_ZONE"), ("ITU ", "ITU_ZONE")]:
-            if key in self.station:
-                station.append("  ·  ", style=colours["dim"])
-                station.append(f"{label}{self.station[key]}")
-        self.query_one("#station", Static).update(station)
 
     def render_info(self, info):
         self.last_info = info
