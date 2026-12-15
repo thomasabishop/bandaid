@@ -1,6 +1,6 @@
 Screen {
-    background: #000000;
-    color: #33ff66;
+    background: $background;
+    color: $foreground;
     padding: 1 2;
 }
 
@@ -9,20 +9,20 @@ Screen {
 }
 
 #tuning, #signal, #bandplan, #sigplot {
-    border: heavy #1a7a33;
-    border-title-color: #33ff66;
+    border: heavy $bandaid-border;
+    border-title-color: $bandaid-title;
     border-title-style: bold;
     padding: 0 1;
 }
 
 #tuning {
     width: 1fr;
-    border: heavy #33ff66;
+    border: heavy $bandaid-rx;
 }
 
 #tuning.transmitting {
-    border: heavy #ff4433;
-    border-title-color: #ff4433;
+    border: heavy $bandaid-tx;
+    border-title-color: $bandaid-tx;
 }
 
 #signal {
@@ -31,12 +31,8 @@ Screen {
 }
 
 #freq {
-    color: #33ff66;
+    color: $bandaid-freq;
     text-style: bold;
-}
-
-#band {
-    color: #33ff66;
 }
 
 #sig, #sigbar {
