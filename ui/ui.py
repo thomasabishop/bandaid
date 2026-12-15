@@ -75,30 +75,44 @@ class BandPlan(Static):
         band_lo = ranges[0][1]
         band_hi = ranges[-1][2]
 
-        def column(freq):
-            return round((freq - band_lo) / (band_hi - band_lo) * (width - 1))
+        # Each segment gets room for its label; the rest is shared by bandwidth.
+        min_widths = [len(segment_label(name)) + 2 for name, lo, hi in ranges]
+        spare = max(0, width - 1 - sum(min_widths))
+        widths = [minimum + round(spare * (hi - lo) / (band_hi - band_lo)) for minimum, (name, lo, hi) in zip(min_widths, ranges)]
+        widths[-1] = max(min_widths[-1], width - 1 - sum(widths[:-1]))
 
-        labels = [" "] * width
-        ruler = ["━"] * width
-        marker = [" "] * width
+        starts = [0]
+        for segment_width in widths:
+            starts.append(starts[-1] + segment_width)
+        line_width = starts[-1] + 1
+
+        labels = [" "] * line_width
+        ruler = ["━"] * line_width
+        marker = [" "] * line_width
+        edges = [" "] * line_width
         current = None
 
-        for name, lo, hi in ranges:
-            start = column(lo)
-            end = column(hi)
+        for index, (name, lo, hi) in enumerate(ranges):
+            start = starts[index]
+            end = starts[index + 1]
             ruler[start] = "┃"
             ruler[end] = "┃"
             label = segment_label(name)
-            if len(label) < end - start:
-                offset = start + (end - start - len(label)) // 2 + 1
-                labels[offset : offset + len(label)] = label
-                if self.freq is not None and lo <= self.freq < hi:
-                    current = (offset, offset + len(label))
+            offset = start + (end - start - len(label) + 1) // 2
+            labels[offset : offset + len(label)] = label
+            if self.freq is not None and lo <= self.freq < hi:
+                current = (offset, offset + len(label))
+                marker[start + round((self.freq - lo) / (hi - lo) * (end - start))] = "▲"
 
-        if self.freq is not None and band_lo <= self.freq <= band_hi:
-            marker[column(self.freq)] = "▲"
-
-        edges = f"{band_lo / 1e6:.3f}".ljust(width // 2) + f"{band_hi / 1e6:.3f}".rjust(width - width // 2)
+        # Boundary frequencies, skipping any that would overlap the previous one.
+        boundaries = [lo for name, lo, hi in ranges] + [band_hi]
+        next_free = 0
+        for index, freq in enumerate(boundaries):
+            text = f"{freq / 1e6:.3f}"
+            column = min(starts[index], line_width - len(text))
+            if column >= next_free:
+                edges[column : column + len(text)] = text
+                next_free = column + len(text) + 1
 
         label_line = Text("".join(labels))
         if current:
@@ -109,7 +123,7 @@ class BandPlan(Static):
                 label_line,
                 Text("".join(ruler)),
                 Text("".join(marker), style=f"bold {PHOSPHOR}"),
-                Text(edges, style=PHOSPHOR_DIM),
+                Text("".join(edges), style=PHOSPHOR_DIM),
             ]
         )
 
