@@ -4,6 +4,20 @@ Screen {
     padding: 1 2;
 }
 
+#station {
+    height: 1;
+    margin-bottom: 1;
+    padding: 0 1;
+}
+
+#station-info {
+    width: 1fr;
+}
+
+#clock {
+    width: auto;
+}
+
 #header {
     height: 6;
 }

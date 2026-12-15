@@ -1,4 +1,7 @@
+import time
 from collections import deque
+from datetime import datetime, timezone
+from pathlib import Path
 
 from rich.text import Text
 from textual import work
@@ -81,6 +84,24 @@ def make_theme(name, colours):
     )
 
 SIGNAL_HISTORY_LENGTH = 120
+ID_INTERVAL_SECONDS = 15 * 60
+CONFIG_PATH = Path(__file__).parent.parent / ".config.env"
+
+
+def read_station_config(path):
+    config = {}
+    if not path.exists():
+        return config
+    for line in path.read_text().splitlines():
+        if "=" in line and not line.strip().startswith("#"):
+            key, value = line.split("=", 1)
+            config[key.strip()] = value.strip().strip('"')
+    return config
+
+
+def format_elapsed(seconds):
+    minutes, seconds = divmod(int(seconds), 60)
+    return f"{minutes:02}:{seconds:02}"
 
 
 def format_freq(freq):
@@ -225,7 +246,7 @@ class BandPlan(Static):
 
 class BandaidUI(App):
     CSS_PATH = "ui.tcss"
-    BINDINGS = [("q", "quit", "Quit"), ("t", "next_palette", "Palette")]
+    BINDINGS = [("q", "quit", "Quit"), ("t", "next_palette", "Palette"), ("i", "identified", "Identified")]
 
     def __init__(self, backend, palette="monokai_dimmed"):
         super().__init__()
@@ -234,11 +255,16 @@ class BandaidUI(App):
         self.colours = PALETTES[palette]
         self.signal_history = deque(maxlen=SIGNAL_HISTORY_LENGTH)
         self.last_info = None
+        self.station = read_station_config(CONFIG_PATH)
+        self.last_id_time = None
         for name, colours in PALETTES.items():
             self.register_theme(make_theme(name, colours))
         self.theme = f"bandaid-{palette}"
 
     def compose(self) -> ComposeResult:
+        with Horizontal(id="station"):
+            yield Static("", id="station-info")
+            yield Static("", id="clock")
         with Horizontal(id="header"):
             with Vertical(id="tuning"):
                 yield Digits("--.---.---", id="freq")
@@ -254,6 +280,8 @@ class BandaidUI(App):
         self.query_one("#signal").border_title = "SIGNAL"
         self.query_one("#bandplan").border_title = "BAND PLAN"
         self.query_one("#sigplot").border_title = "SIGNAL HISTORY"
+        self.update_station_bar()
+        self.set_interval(1, self.update_station_bar)
         self.poll_rig()
 
     @work(thread=True, exclusive=True)
@@ -269,12 +297,38 @@ class BandaidUI(App):
         self.palette_name = names[(names.index(self.palette_name) + 1) % len(names)]
         self.colours = PALETTES[self.palette_name]
         self.theme = f"bandaid-{self.palette_name}"
+        self.update_station_bar()
         if self.last_info:
             self.signal_history.pop()
             self.render_info(self.last_info)
 
+    def action_identified(self):
+        self.last_id_time = time.monotonic()
+        self.update_station_bar()
+
+    def update_station_bar(self):
+        colours = self.colours
+        info = Text()
+        info.append(self.station.get("CALLSIGN", "NO CALLSIGN"), style=f"bold {colours['title']}")
+        if self.last_id_time is not None:
+            elapsed = time.monotonic() - self.last_id_time
+            if elapsed >= ID_INTERVAL_SECONDS:
+                info.append("  ")
+                info.append(f" ID DUE {format_elapsed(elapsed)} ", style=f"bold {colours['tx_text']} on {colours['tx']}")
+            else:
+                info.append(f"  ID {format_elapsed(elapsed)}", style=colours["dim"])
+        for label, key in [("", "MAIDENHEAD_GRID"), ("CQ ", "CQ_ZONE"), ("ITU ", "ITU_ZONE")]:
+            if key in self.station:
+                info.append("  ·  ", style=colours["dim"])
+                info.append(f"{label}{self.station[key]}")
+        self.query_one("#station-info", Static).update(info)
+        utc = datetime.now(timezone.utc).strftime("%H:%M:%S")
+        self.query_one("#clock", Static).update(Text(f"{utc} UTC", style=f"bold {colours['foreground']}"))
+
     def render_info(self, info):
         self.last_info = info
+        if info["ptt"] and self.last_id_time is None:
+            self.last_id_time = time.monotonic()
         freq = info["freq"]
         mode = info["mode"][0]
 
