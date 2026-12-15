@@ -11,34 +11,6 @@ from textual.worker import get_current_worker
 from textual_plotext import PlotextPlot
 
 PALETTES = {
-    "graphite": {
-        "background": "#131518",
-        "foreground": "#d4d4d8",
-        "dim": "#71717a",
-        "border": "#2e3138",
-        "title": "#5eead4",
-        "freq": "#fbbf24",
-        "rx": "#4ade80",
-        "tx": "#f87171",
-        "meter_high": "#fb923c",
-        "marker": "#fbbf24",
-        "plot": "#38bdf8",
-        "segments": {
-            "all_modes": "#a1a1aa",
-            "beacon": "#facc15",
-            "cw": "#60a5fa",
-            "cw_mgm": "#818cf8",
-            "data": "#a78bfa",
-            "data_ssb": "#f472b6",
-            "fm": "#34d399",
-            "fm_repeater_input": "#2dd4bf",
-            "fm_repeater_output": "#22d3ee",
-            "fm_simplex": "#34d399",
-            "narrowband": "#93c5fd",
-            "satellite": "#e879f9",
-            "ssb": "#fb923c",
-        },
-    },
     "campbell": {
         "background": "#0c0c0c",
         "foreground": "#cccccc",
@@ -278,7 +250,7 @@ class BandaidUI(App):
     CSS_PATH = "ui.tcss"
     BINDINGS = [("q", "quit", "Quit"), ("t", "next_palette", "Palette")]
 
-    def __init__(self, backend, palette="graphite"):
+    def __init__(self, backend, palette="campbell"):
         super().__init__()
         self.backend = backend
         self.palette_name = palette
