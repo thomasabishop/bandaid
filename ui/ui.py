@@ -245,7 +245,7 @@ class BandPlan(Static):
                 marker[start + round((self.freq - lo) / (hi - lo) * (end - start))] = "▲"
                 detail = Text()
                 detail.append(f" {full_label(name)} ", style=f"reverse bold {colour}")
-                detail.append(f"  {lo / 1e6:.3f} - {hi / 1e6:.3f} MHZ", style=colours["foreground"])
+                detail.append(f"  {lo / 1e6:.3f} - {hi / 1e6:.3f} MHz", style=colours["foreground"])
 
         ruler = list(ruler_line.plain)
         for index in range(len(ranges) + 1):
@@ -335,7 +335,7 @@ class BandaidUI(App):
         self.query_one("#freq", Static).update(big_text(format_freq(freq)))
 
         if info["band_name"]:
-            band_text = f"{info['band_name'].upper()}  {info['band_hz_name'].upper()}  {mode}  "
+            band_text = f"{info['band_name'].upper()}  {info['band_hz_name']}  {mode}  "
         else:
             band_text = f"OUT OF BAND  {mode}  "
         background = self.colours["background"]
