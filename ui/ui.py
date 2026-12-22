@@ -1,7 +1,7 @@
 from collections import deque
 
 from rich.text import Text
-from textual import work
+from textual import events, work
 from textual.app import App, ComposeResult
 from textual.color import Color
 from textual.containers import Horizontal, Vertical
@@ -248,13 +248,23 @@ class BandaidUI(App):
                 yield Static("", id="sigbar")
         yield BandPlan(id="bandplan")
         yield PlotextPlot(id="sigplot")
+        yield Static("", id="log", markup=False)
 
     def on_mount(self):
         self.query_one("#tuning").border_title = "TUNING"
         self.query_one("#signal").border_title = "SIGNAL"
         self.query_one("#bandplan").border_title = "BAND PLAN"
         self.query_one("#sigplot").border_title = "SIGNAL HISTORY"
+        self.begin_capture_print(self)
         self.poll_rig()
+
+    def on_print(self, event: events.Print):
+        message = event.text.strip()
+        if message:
+            self.query_one("#log", Static).update(f"INFO: {message}")
+
+    def clear_log(self):
+        self.query_one("#log", Static).update("")
 
     @work(thread=True, exclusive=True)
     def poll_rig(self):
@@ -262,6 +272,7 @@ class BandaidUI(App):
         for info in self.backend.run():
             if worker.is_cancelled:
                 break
+            self.call_from_thread(self.clear_log)
             self.call_from_thread(self.render_info, info)
 
     def action_next_palette(self):
