@@ -35,3 +35,8 @@ shortcuts and inscrutable naming conventions.
 You may edit this document to keep agreed changes and protocols in memory but
 you should be as concise as possible. I will inform you if you are being too
 verbose.
+
+Agreed:
+
+- Commit with `--author="Claude <noreply@anthropic.com>"`; no Co-Authored-By.
+- `ui.py` takes `App` and reads `App.run()` in a Textual thread worker.

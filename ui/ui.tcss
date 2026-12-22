@@ -1,0 +1,58 @@
+Screen {
+    background: $background;
+    color: $foreground;
+    padding: 1 2;
+}
+
+#header {
+    height: 6;
+}
+
+#tuning, #signal, #bandplan, #sigplot {
+    border: heavy $bandaid-border;
+    border-title-color: $bandaid-title;
+    border-title-style: bold;
+    padding: 0 1;
+}
+
+#tuning {
+    width: 1fr;
+    border: heavy $bandaid-rx-border;
+}
+
+#tuning.transmitting {
+    border: heavy $bandaid-tx;
+    border-title-color: $bandaid-tx;
+}
+
+#signal {
+    width: 24;
+    margin-left: 2;
+}
+
+#freq {
+    color: $bandaid-freq;
+    text-style: bold;
+}
+
+#sig, #sigbar {
+    width: 100%;
+    text-align: center;
+}
+
+#sig {
+    margin-top: 1;
+    text-style: bold;
+}
+
+#bandplan {
+    height: 8;
+    text-wrap: nowrap;
+    text-overflow: clip;
+    margin-top: 1;
+}
+
+#sigplot {
+    height: 1fr;
+    margin-top: 1;
+}
