@@ -190,7 +190,7 @@ class BandPlan(Static):
                 marker[start + round((self.freq - lo) / (hi - lo) * (end - start))] = "▲"
                 detail = Text()
                 detail.append(f" {full_label(name)} ", style=f"reverse bold {colour}")
-                detail.append(f"  {lo / 1e6:.3f} - {hi / 1e6:.3f} MHz", style=colours["foreground"])
+                detail.append(f"  {format_freq(lo)} - {format_freq(hi - 1)} MHz", style=colours["foreground"])
 
         ruler = list(ruler_line.plain)
         for index in range(len(ranges) + 1):
