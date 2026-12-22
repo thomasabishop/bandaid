@@ -1,10 +1,12 @@
 import socket
+import time
+
 
 class RigTimeout(Exception):
     pass
 
 class RigController:
-    def __init__(self, host="localhost", port=4532, timeout=2.0):
+    def __init__(self, host="localhost", port=4532, timeout=10.0):
         self.sock = socket.create_connection((host, port), timeout=timeout)
         self.f = self.sock.makefile("rw", newline="\n")
 
@@ -14,20 +16,24 @@ class RigController:
                 self.f.write(cmd + "\n")
                 self.f.flush()
                 raw = self.f.readline()
-                    if not raw:
-                        raise ConnectionError("rigctld closed the connection")
+                if not raw:
+                    raise ConnectionError("rigctld closed the connection")
+                
                 first_line = raw.strip()
+               
                 if first_line == "RPRT -5":
                     raise RigTimeout(f"rigtcltd command {cmd} timed out: {first_line}") 
+               
                 if first_line.startswith("RPRT -"):
                     raise RuntimeError(f"rigctld error: {first_line}")
+                
                 out = [first_line] + [self.f.readline().strip() for _ in range(lines -1)]
                 return out
         
             except RigTimeout:
                 if attempt == attempts:
                     raise
-                print(f"Rig command {cmd} timed out. Retry {attempt} of {attempts}")
+                print(f"rigctld command {cmd} timed out. Retry {attempt} of {attempts}")
                 time.sleep(delay)
 
     def get_freq(self):
