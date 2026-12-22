@@ -56,3 +56,8 @@ Screen {
     height: 1fr;
     margin-top: 1;
 }
+
+#log {
+    height: 1;
+    color: $bandaid-title;
+}
